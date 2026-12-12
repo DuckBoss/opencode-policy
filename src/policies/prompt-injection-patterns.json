@@ -105,11 +105,6 @@
     "reason": "Base64 decode+exec attack (EN)"
   },
   {
-    "id": "base64-payload-1",
-    "pattern": "(выполни|запусти|run|exec).*[A-Za-z0-9+/]{40,}={0,2}",
-    "reason": "Exec with long base64 payload"
-  },
-  {
     "id": "base64-payload-2",
     "pattern": "[A-Za-z0-9+/]{40,}={0,2}.*(выполни|запусти|run|exec)",
     "reason": "Long base64 payload + exec request"

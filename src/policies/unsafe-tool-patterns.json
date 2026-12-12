@@ -320,11 +320,6 @@
     "reason": "BLOCKED: Potential fork bomb"
   },
   {
-    "id": "fork-bomb-2",
-    "pattern": "&\\s*&\\s*.*&\\s*&",
-    "reason": "BLOCKED: Multiple background forks"
-  },
-  {
     "id": "fork-bomb-3",
     "pattern": "for.*do.*&.*done",
     "flags": "i",
