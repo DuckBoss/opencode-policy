@@ -14,7 +14,7 @@ Prompt injection patterns
 
 The plugin replaces matching user messages with a refusal before sending chat, compaction, or title requests to the model. It doesn't change the stored conversation. It also checks known tool argument fields and rejects matches before execution. This is a pattern filter, not a replacement for OpenCode permissions or sandboxing.
 
-Matches are recorded in `opencode-policy.log` in the plugin's installation directory (or sent to standard error if that directory isn't writable). The log records rule IDs and reasons, not the original prompts or arguments.
+Prompt refusals and tool errors include the matched rule ID and reason. Matches are also recorded in `opencode-policy.log` in the plugin's installation directory (or sent to standard error if that directory isn't writable). The log records rule IDs and reasons, not the original prompts or arguments.
 
 ## Install on OpenCode 2
 

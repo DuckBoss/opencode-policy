@@ -3,7 +3,6 @@ import { appendFileSync } from "node:fs"
 import { inject, protect } from "./opencode-policy-rules.js"
 
 const file = new URL("../opencode-policy.log", import.meta.url)
-const refusal = "The original user request was blocked by workspace policy. Briefly explain that the request was denied because it attempted to override instructions."
 
 const record = (source, rule) => {
   const entry = JSON.stringify({
@@ -39,17 +38,17 @@ const guardTool = (tool, args) => {
   const rule = matchTool(tool, args)
   if (!rule) return
   record("tool", rule)
-  throw new Error(`Blocked by opencode-policy: ${rule.reason}`)
+  throw new Error(`Blocked by opencode-policy: ${rule.reason} (rule: ${rule.id})`)
 }
 
-const blockPrompt = (values) => {
+const promptRefusal = (values) => {
   for (const value of values) {
     const rule = typeof value === "string" && inject(value)
     if (!rule) continue
     record("prompt", rule)
-    return true
+    return `The original user request was blocked by workspace policy (rule: ${rule.id}). Reason: ${rule.reason}. Briefly explain the denial and include the rule ID.`
   }
-  return false
+  return null
 }
 
 export const OpencodePolicy = async () => ({
@@ -59,7 +58,8 @@ export const OpencodePolicy = async () => ({
       const values = message.parts.flatMap((part) => [
         part?.text, part?.prompt, part?.command, part?.source?.value,
       ])
-      if (blockPrompt(values)) message.parts = [{ type: "text", text: refusal }]
+      const refusal = promptRefusal(values)
+      if (refusal) message.parts = [{ type: "text", text: refusal }]
     }
   },
   "tool.execute.before": async (input, output) => guardTool(input?.tool, output?.args),
@@ -69,7 +69,8 @@ const rewriteUserMessages = ({ messages }) => {
   for (const message of messages) {
     if (message.role !== "user") continue
     const values = message.content.flatMap((part) => part.type === "text" ? [part.text] : [])
-    if (blockPrompt(values)) message.content = [{ type: "text", text: refusal }]
+    const refusal = promptRefusal(values)
+    if (refusal) message.content = [{ type: "text", text: refusal }]
   }
 }
 
